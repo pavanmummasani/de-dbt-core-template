@@ -21,8 +21,9 @@ repos:
         name: vale
         entry: vale
         language: python
-        # Not covered by Dependabot; bump by hand with template/.pre-commit-config.yaml.
-        additional_dependencies: ["vale==3.26.0.1"]
+        # This repo has no Dependabot (record 0010); bump by hand together
+        # with template/.pre-commit-config.yaml.
+        additional_dependencies: ["vale==3.29.0.0"]
         types: [markdown]
         # The vale package downloads its binary on first run; parallel
         # batches race on that download ("Text file busy").
@@ -34,9 +35,8 @@ repos:
       - id: codespell
 
   - repo: https://github.com/python-jsonschema/check-jsonschema
-    rev: "0.39.0"
+    rev: "0.40.0"
     hooks:
-      - id: check-dependabot
       - id: check-github-workflows
 
   - repo: https://github.com/zizmorcore/zizmor-pre-commit

@@ -8,6 +8,23 @@ Generated projects receive these changes with `uvx copier update`.
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-01
+
+### Fixed
+
+- A TruffleHog action tag and scanner `version:` that drifted apart went
+  unnoticed. The secret scan now fails when they differ, so a Dependabot
+  pull request that bumps only the tag goes red.
+
+### Changed
+
+- Pre-commit hooks in generated projects: check-jsonschema 0.40.0, Vale
+  3.29.0.0.
+- This repo only: no Dependabot version updates; pins are refreshed by hand
+  at release. Generated projects keep their own Dependabot. See decision
+  record 0010.
+- Decision record 0008 links to de-python-template v0.2.5.
+
 ## [0.2.0] - 2026-11-30
 
 ### Security
@@ -55,6 +72,7 @@ Generated projects receive these changes with `uvx copier update`.
 - Decision records 0001 to 0009. Shared standards (prose lint, LF line
   endings, secret scanning) link to de-python-template's records (0008).
 
-[Unreleased]: https://github.com/pavanmummasani/de-dbt-core-template/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/pavanmummasani/de-dbt-core-template/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/pavanmummasani/de-dbt-core-template/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/pavanmummasani/de-dbt-core-template/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/pavanmummasani/de-dbt-core-template/releases/tag/v0.1.0
