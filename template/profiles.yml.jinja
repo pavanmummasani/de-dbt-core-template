@@ -1,6 +1,6 @@
 # Every value comes from the environment (.env locally, secrets in CI), so
 # this file holds no credentials. Key-pair auth: Snowflake is retiring
-# password-only sign-in. Run dbt through `uv run poe ...` so .env is loaded.
+# password-only sign-in. dbt reads .env itself when run from the project root.
 {{ dbt_project_name }}:
 {%- raw %}
   # dbt reads DBT_TARGET itself and uses it in place of this default.

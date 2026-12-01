@@ -8,6 +8,26 @@ Generated projects receive these changes with `uvx copier update`.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-30
+
+### Security
+
+- poe loads `.env` only for the `parse` task. In 0.1.0 every poe task did,
+  so `poe lint` and `poe check` ran the pre-commit hooks, many of them
+  third-party code, with Snowflake credentials in their environment. dbt
+  1.12 and later reads `.env` itself when run from the project root.
+
+### Removed
+
+- The `poe dbt` passthrough task. Run `uv run dbt <command>` instead.
+
+### Upgrade notes
+
+- Replace `uv run poe dbt <command>` with `uv run dbt <command>` in scripts
+  and docs.
+- Custom poe tasks you added no longer get `.env` values. Run dbt directly,
+  or give the task its own `envfile = { optional = ".env" }`.
+
 ## [0.1.0] - 2026-11-30
 
 ### Added
@@ -35,5 +55,6 @@ Generated projects receive these changes with `uvx copier update`.
 - Decision records 0001 to 0009. Shared standards (prose lint, LF line
   endings, secret scanning) link to de-python-template's records (0008).
 
-[Unreleased]: https://github.com/pavanmummasani/de-dbt-core-template/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/pavanmummasani/de-dbt-core-template/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/pavanmummasani/de-dbt-core-template/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/pavanmummasani/de-dbt-core-template/releases/tag/v0.1.0
