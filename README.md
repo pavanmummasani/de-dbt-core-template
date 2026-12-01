@@ -405,6 +405,11 @@ it, Copier renders the newest tag instead of your change. On Windows, use a
 short destination such as `D:/de-dbt-sample` (see the long-path issue
 above).
 
+To test `copier update`, generate from a tag with the template's absolute
+path as the source (a relative `.` is saved as `_src_path` and breaks the
+update), commit the sample, change the template, then run
+`uvx copier update --defaults --vcs-ref HEAD` in the sample.
+
 This repo's own docs are checked by `uvx pre-commit run --all-files` at the
 repository root.
 
