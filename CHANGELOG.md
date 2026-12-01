@@ -8,6 +8,8 @@ Generated projects receive these changes with `uvx copier update`.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-11-30
+
 ### Added
 
 - Copier template for dbt Core 1.12 projects on Snowflake, with questions
@@ -33,4 +35,5 @@ Generated projects receive these changes with `uvx copier update`.
 - Decision records 0001 to 0009. Shared standards (prose lint, LF line
   endings, secret scanning) link to de-python-template's records (0008).
 
-[Unreleased]: https://github.com/pavanmummasani/de-dbt-core-template/commits/main
+[Unreleased]: https://github.com/pavanmummasani/de-dbt-core-template/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/pavanmummasani/de-dbt-core-template/releases/tag/v0.1.0
