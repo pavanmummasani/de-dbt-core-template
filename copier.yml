@@ -1,0 +1,40 @@
+# Copier template for dbt Core projects on Snowflake.
+# Usage: uvx copier copy gh:<owner>/de-dbt-core-template <destination>
+
+_min_copier_version: "9.4"
+_subdirectory: template
+_answers_file: .copier-answers.yml
+
+project_name:
+  type: str
+  help: Repository name (lowercase, hyphens allowed, e.g. my-dbt-project)
+  default: my-dbt-project
+  validator: >-
+    {% if not (project_name | regex_search('^[a-z][a-z0-9-]*[a-z0-9]$')) %}
+    Use lowercase letters, digits and hyphens; start with a letter.
+    {% endif %}
+
+dbt_project_name:
+  type: str
+  help: dbt project and profile name (lowercase, underscores allowed)
+  default: "{{ project_name | replace('-', '_') }}"
+  validator: >-
+    {% if not (dbt_project_name | regex_search('^[a-z][a-z0-9_]*$')) %}
+    Use lowercase letters, digits and underscores; start with a letter.
+    {% endif %}
+
+github_owner:
+  type: str
+  help: GitHub user or organization that will host the repo (used in the CI badge)
+  validator: >-
+    {% if not (github_owner | regex_search('^[A-Za-z0-9](?:-?[A-Za-z0-9]){0,38}$')) or github_owner | length > 39 %}
+    Use a valid GitHub user or organization name.
+    {% endif %}
+
+python_version:
+  type: str
+  help: Python version for dbt (3.12 matches Databricks serverless and de-python-template)
+  default: "3.12"
+  choices:
+    - "3.12"
+    - "3.13"

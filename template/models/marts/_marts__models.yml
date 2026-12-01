@@ -1,0 +1,17 @@
+models:
+  - name: fct_example_orders
+    description: Example fact table, one row per order with its order date.
+    columns:
+      - name: order_id
+        description: Primary key of the order.
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: Customer who placed the order.
+      - name: order_total
+        description: Order total in dollars.
+      - name: ordered_at
+        description: When the order was placed (UTC).
+      - name: order_date
+        description: Calendar date of the order.

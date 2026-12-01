@@ -1,0 +1,36 @@
+# Changelog
+
+All notable changes to this template are listed here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions
+follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+Generated projects receive these changes with `uvx copier update`.
+
+## [Unreleased]
+
+### Added
+
+- Copier template for dbt Core 1.12 projects on Snowflake, with questions
+  for project name, dbt project name, GitHub owner and Python version
+  (3.12 or 3.13).
+- dbt Labs structure guide layout (staging, intermediate, marts) with one
+  documented, tested example source, staging model and fact table.
+- `profiles.yml` with key-pair authentication; every value read from the
+  environment. `.env.example` lists each setting.
+- dbt packages dbt_utils and dbt-project-evaluator (1.x), pinned in
+  `package-lock.yml`.
+- uv environment with a committed lock file and `.python-version`.
+- poe tasks `deps`, `parse`, `lint`, `check` (no warehouse needed) and
+  `build`, `evaluate`, `freshness`, `dbt` (Snowflake).
+- Pre-commit hooks: `dbt parse`, dbt-checkpoint, SQLFluff (jinja templater,
+  Snowflake dialect), detect-secrets, pymarkdown, Vale, codespell, schema
+  validation and zizmor.
+- TruffleHog secret scan workflow, Dependabot for Actions, hooks and uv.
+  Dependabot reads only root workflows, so template workflow pins are
+  bumped by hand (see README troubleshooting).
+- Template self-test workflow for each Python version. Runs on `main` are
+  never cancelled by a newer push; only superseded pull request runs are.
+- Decision records 0001 to 0009. Shared standards (prose lint, LF line
+  endings, secret scanning) link to de-python-template's records (0008).
+
+[Unreleased]: https://github.com/pavanmummasani/de-dbt-core-template/commits/main

@@ -1,0 +1,45 @@
+# Checks for this repo's own docs and workflows. dbt, SQL and secret checks
+# run on a generated sample in template-ci.yml.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: "v6.0.0"
+    hooks:
+      - id: check-yaml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+
+  - repo: https://github.com/jackdewinter/pymarkdown
+    rev: "v0.9.42"
+    hooks:
+      - id: pymarkdown
+        # md024 siblings_only: Keep a Changelog repeats "### Added" per version.
+        args: ["--disable-rules", "md013", "--set", "plugins.md024.siblings_only=$!True", "scan"]
+
+  - repo: local
+    hooks:
+      - id: vale
+        name: vale
+        entry: vale
+        language: python
+        # Not covered by Dependabot; bump by hand with template/.pre-commit-config.yaml.
+        additional_dependencies: ["vale==3.26.0.1"]
+        types: [markdown]
+        # The vale package downloads its binary on first run; parallel
+        # batches race on that download ("Text file busy").
+        require_serial: true
+
+  - repo: https://github.com/codespell-project/codespell
+    rev: "v2.4.3"
+    hooks:
+      - id: codespell
+
+  - repo: https://github.com/python-jsonschema/check-jsonschema
+    rev: "0.39.0"
+    hooks:
+      - id: check-dependabot
+      - id: check-github-workflows
+
+  - repo: https://github.com/zizmorcore/zizmor-pre-commit
+    rev: "v1.33.1"
+    hooks:
+      - id: zizmor

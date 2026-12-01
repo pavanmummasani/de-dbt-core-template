@@ -1,0 +1,15 @@
+models:
+  - name: stg_example__orders
+    description: Orders with renamed columns and cast types, one row per order.
+    columns:
+      - name: order_id
+        description: Primary key of the order.
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: Customer who placed the order.
+      - name: order_total
+        description: Order total in dollars.
+      - name: ordered_at
+        description: When the order was placed (UTC).

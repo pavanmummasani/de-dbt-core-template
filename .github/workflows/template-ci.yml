@@ -1,0 +1,94 @@
+name: Template self-test
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions: {}
+
+# A newer commit cancels an older pull request run; runs on main always finish,
+# so every commit that may be tagged gets a result.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  FORCE_COLOR: 3
+  # Not covered by Dependabot; bump by hand.
+  COPIER_VERSION: "9.19.1"
+  PRE_COMMIT_VERSION: "4.7.0"
+
+jobs:
+  repo-lint:
+    name: Lint this repo (docs, prose, workflows)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Only runs `uvx pre-commit`; this repo has no lock file to key a uv cache on.
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          enable-cache: false
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-root-${{ hashFiles('.pre-commit-config.yaml') }}
+          restore-keys: pre-commit-root-
+
+      - name: Run root pre-commit hooks
+        run: uvx "pre-commit@${PRE_COMMIT_VERSION}" run --all-files --show-diff-on-failure
+
+  self-test:
+    name: Generate sample (Python ${{ matrix.python-version }}) and run all checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          cache-dependency-glob: template/pyproject.toml.jinja
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-sample-${{ matrix.python-version }}-${{ hashFiles('template/.pre-commit-config.yaml') }}
+          restore-keys: pre-commit-sample-${{ matrix.python-version }}-
+
+      - name: Generate sample project
+        env:
+          PYTHON_VERSION: ${{ matrix.python-version }}
+        run: >-
+          uvx "copier@${COPIER_VERSION}" copy --defaults --vcs-ref HEAD
+          --data "python_version=${PYTHON_VERSION}" --data github_owner=example-org
+          . "$RUNNER_TEMP/sample"
+
+      - name: Lock and install
+        working-directory: ${{ runner.temp }}/sample
+        run: |
+          git init -q
+          uv lock
+          uv sync --locked
+          git add -A
+
+      # No warehouse and no secrets: dbt parse, dbt-checkpoint, SQLFluff and
+      # the docs and secret hooks. dbt build runs in each project on Snowflake.
+      - name: Run every sample check
+        working-directory: ${{ runner.temp }}/sample
+        run: uv run poe check

@@ -1,0 +1,24 @@
+# Layout follows dbt Labs' "How we structure our dbt projects" guide:
+# staging (one model per source table), intermediate, marts.
+name: "{{ dbt_project_name }}"
+version: "0.1.0"
+config-version: 2
+require-dbt-version: [">=1.12.0", "<2.0.0"]
+
+profile: "{{ dbt_project_name }}"
+
+flags:
+  send_anonymous_usage_stats: false
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  {{ dbt_project_name }}:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: ephemeral
+    marts:
+      +materialized: table

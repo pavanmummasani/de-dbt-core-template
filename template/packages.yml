@@ -1,0 +1,8 @@
+# Exact versions are pinned in package-lock.yml (written by `dbt deps`).
+# Dependabot does not cover dbt packages; bump these by hand.
+packages:
+  - package: dbt-labs/dbt_utils
+    version: [">=1.4.0", "<2.0.0"]
+  # 2.x needs dbt 2; stay on 1.x with dbt Core 1.x (decision record 0003).
+  - package: dbt-labs/dbt_project_evaluator
+    version: [">=1.0.0", "<2.0.0"]

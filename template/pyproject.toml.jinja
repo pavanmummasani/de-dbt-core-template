@@ -1,0 +1,61 @@
+[project]
+name = "{{ project_name }}"
+version = "0.1.0"
+description = "dbt Core project on Snowflake."
+readme = "README.md"
+license = "MIT"
+requires-python = ">={{ python_version }}"
+dependencies = [
+  "dbt-core>=1.12,<2",
+  "dbt-snowflake>=1.12,<2",
+]
+
+
+[dependency-groups]
+dev = [
+  "poethepoet>=0.49",
+  "pre-commit>=4.7",
+  "sqlfluff>=4.5",
+]
+
+
+[tool.poe]
+# dbt does not read .env; poe loads it, when present, for every task.
+envfile = { optional = ".env" }
+
+[tool.poe.tasks]
+dbt.help = "Any dbt command with .env loaded, e.g. `uv run poe dbt run -s stg_example__orders`"
+dbt.cmd = "dbt"
+deps.help = "Install dbt packages pinned in package-lock.yml"
+deps.cmd = "dbt deps"
+lint.help = "Pre-commit hooks on all files (dbt parse, dbt-checkpoint, SQLFluff, docs, secrets)"
+lint.cmd = "pre-commit run --all-files --show-diff-on-failure"
+check.help = "Everything CI runs (no warehouse needed)"
+check.sequence = ["deps", "lint"]
+build.help = "dbt build on Snowflake, without the project evaluator"
+build.cmd = "dbt build --exclude package:dbt_project_evaluator"
+evaluate.help = "dbt-project-evaluator best-practice checks on Snowflake"
+evaluate.cmd = "dbt build --select package:dbt_project_evaluator"
+freshness.help = "Source freshness on Snowflake"
+freshness.cmd = "dbt source freshness"
+
+[tool.poe.tasks.parse]
+help = "dbt parse writes target/manifest.json; needs no connection"
+cmd = "dbt parse"
+# Parse only renders the profile, so placeholders stand in for unset values.
+[tool.poe.tasks.parse.env]
+SNOWFLAKE_ACCOUNT.default = "placeholder"
+SNOWFLAKE_USER.default = "placeholder"
+SNOWFLAKE_PRIVATE_KEY_PATH.default = "placeholder"
+SNOWFLAKE_PRIVATE_KEY_PASSPHRASE.default = "placeholder"
+SNOWFLAKE_ROLE.default = "placeholder"
+SNOWFLAKE_WAREHOUSE.default = "placeholder"
+SNOWFLAKE_DATABASE.default = "placeholder"
+SNOWFLAKE_SCHEMA.default = "placeholder"
+
+
+[tool.pymarkdown]
+# Long lines are normal in tables and links.
+plugins.md013.enabled = false
+# Allow repeated headings under different parents (Keep a Changelog style).
+plugins.md024.siblings_only = true

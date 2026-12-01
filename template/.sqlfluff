@@ -1,0 +1,34 @@
+# SQLFluff settings. Only values that differ from SQLFluff defaults are set;
+# the rule choices follow dbt-labs/jaffle-shop.
+[sqlfluff]
+# The jinja templater needs no warehouse connection; the dbt templater
+# connects to Snowflake (decision record 0004 in the template repo).
+templater = jinja
+dialect = snowflake
+# AM04: `select * from <cte>` is the import-CTE pattern from the dbt style guide.
+exclude_rules = AM04
+
+[sqlfluff:templater:jinja]
+# Stubs for ref(), source(), var(), is_incremental() and friends.
+apply_dbt_builtins = True
+load_macros_from_path = macros
+# Stubs for package macros such as dbt_utils.<macro>(...).
+library_path = sqlfluff_libs
+
+[sqlfluff:rules:capitalisation.keywords]
+capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.identifiers]
+extended_capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.functions]
+extended_capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.literals]
+capitalisation_policy = lower
+
+[sqlfluff:rules:aliasing.expression]
+allow_scalar = False
+
+[sqlfluff:rules:ambiguous.column_references]
+group_by_and_order_by_style = implicit

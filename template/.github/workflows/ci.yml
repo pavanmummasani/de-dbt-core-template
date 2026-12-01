@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions: {}
+
+# A newer commit cancels an older pull request run; runs on main always finish,
+# so every merged commit gets a result.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  FORCE_COLOR: 3
+
+jobs:
+  checks:
+    name: dbt parse, dbt-checkpoint, SQLFluff, docs
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # uv reads .python-version and installs that Python.
+      - uses: astral-sh/setup-uv@v10.4.0
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ hashFiles('.pre-commit-config.yaml', '.python-version') }}
+          # Hook environments are stored per repo and rev, so a partial hit
+          # after a Dependabot bump still reuses the unchanged ones.
+          restore-keys: pre-commit-
+
+      - name: Install locked dependencies
+        run: uv sync --locked
+
+      # Same task list as local runs; see [tool.poe.tasks] in pyproject.toml.
+      # No warehouse: dbt parse needs no connection.
+      - name: dbt deps, then every pre-commit hook
+        run: uv run poe check

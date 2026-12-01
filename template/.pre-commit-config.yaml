@@ -1,0 +1,110 @@
+# Fast checks only, no warehouse connection. `dbt build` runs on Snowflake
+# (`uv run poe build`), not here.
+exclude: ^\.copier-answers\.yml$
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: "v6.0.0"
+    hooks:
+      - id: check-added-large-files
+      - id: check-case-conflict
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+      - id: trailing-whitespace
+
+  # dbt parse writes target/manifest.json for the dbt-checkpoint hooks below.
+  # Runs from the locked project environment; needs `uv run poe deps` once.
+  - repo: local
+    hooks:
+      - id: dbt-parse
+        name: dbt parse
+        entry: uv run poe parse
+        language: system
+        pass_filenames: false
+        files: ^(models|macros|seeds|snapshots|tests|analyses)/|^(dbt_project|packages|package-lock|profiles)\.yml$
+
+  # Structure guide rules, checked against the manifest.
+  - repo: https://github.com/dbt-checkpoint/dbt-checkpoint
+    rev: "v2.1.0"
+    hooks:
+      - id: check-model-has-properties-file
+      - id: check-model-has-description
+      - id: check-model-has-tests
+      - id: check-script-has-no-table-name
+      - id: check-script-semicolon
+      - id: check-source-has-freshness
+        args: ["--freshness", "error_after", "warn_after", "--"]
+      - id: check-source-table-has-description
+      - id: check-model-name-contract
+        name: Staging models start with stg_
+        args: ["--pattern", "^stg_", "--"]
+        files: ^models/staging/
+      - id: check-model-name-contract
+        name: Intermediate models start with int_
+        args: ["--pattern", "^int_", "--"]
+        files: ^models/intermediate/
+      - id: check-model-name-contract
+        name: Mart models start with fct_ or dim_
+        args: ["--pattern", "^(fct|dim)_", "--"]
+        files: ^models/marts/
+
+  # SQLFluff from the locked project environment, so the version matches uv.lock.
+  - repo: local
+    hooks:
+      - id: sqlfluff-lint
+        name: sqlfluff lint
+        entry: uv run sqlfluff lint --processes 0
+        language: system
+        types: [sql]
+        require_serial: true
+
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: "v1.5.0"
+    hooks:
+      - id: detect-secrets
+        args: ["--baseline", ".secrets.baseline"]
+        exclude: ^(uv\.lock|package-lock\.yml)$
+
+  # Markdown structure: headings, lists, code fences. Settings in pyproject.toml.
+  - repo: https://github.com/jackdewinter/pymarkdown
+    rev: "v0.9.42"
+    hooks:
+      - id: pymarkdown
+
+  # Prose: buzzwords, filler phrases, em dashes. Rules in .vale/styles/Slop/.
+  - repo: local
+    hooks:
+      - id: vale
+        name: vale
+        entry: vale
+        language: python
+        # Not covered by Dependabot; bump by hand.
+        additional_dependencies: ["vale==3.26.0.1"]
+        types: [markdown]
+        # The vale package downloads its binary on first run; parallel
+        # batches race on that download ("Text file busy").
+        require_serial: true
+
+  - repo: https://github.com/codespell-project/codespell
+    rev: "v2.4.3"
+    hooks:
+      - id: codespell
+
+  - repo: https://github.com/abravalheri/validate-pyproject
+    rev: "v0.27"
+    hooks:
+      - id: validate-pyproject
+        additional_dependencies: ["validate-pyproject-schema-store[all]"]
+
+  - repo: https://github.com/python-jsonschema/check-jsonschema
+    rev: "0.39.0"
+    hooks:
+      - id: check-dependabot
+      - id: check-github-workflows
+
+  - repo: https://github.com/zizmorcore/zizmor-pre-commit
+    rev: "v1.33.1"
+    hooks:
+      - id: zizmor

@@ -1,0 +1,14 @@
+# Example source. Replace with the real loader schema and tables, then
+# delete the example models.
+sources:
+  - name: example
+    description: Example raw data loaded by an ingestion tool.
+    schema: raw_example
+    config:
+      loaded_at_field: _loaded_at
+      freshness:
+        warn_after: {count: 24, period: hour}
+        error_after: {count: 48, period: hour}
+    tables:
+      - name: orders
+        description: One row per order, as delivered by the source system.

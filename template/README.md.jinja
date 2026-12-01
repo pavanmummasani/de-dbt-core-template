@@ -1,0 +1,118 @@
+# {{ project_name }}
+
+[![CI](https://github.com/{{ github_owner }}/{{ project_name }}/actions/workflows/ci.yml/badge.svg)](https://github.com/{{ github_owner }}/{{ project_name }}/actions/workflows/ci.yml)
+
+dbt Core project on Snowflake, generated from `de-dbt-core-template`.
+
+## Setup
+
+Needs [uv](https://docs.astral.sh/uv/). uv installs the Python version in
+`.python-version`, dbt Core and the Snowflake adapter.
+
+```bash
+git init                      # if not already a git repo
+uv lock                       # first time only, then commit uv.lock
+uv sync                       # create .venv with dbt and dev tools
+uv run pre-commit install     # run fast checks on every commit
+uv run poe deps               # install dbt packages from package-lock.yml
+cp .env.example .env          # then fill in Snowflake values
+git add -A                    # hooks only check files git tracks
+uv run poe check
+```
+
+`poe check` needs no Snowflake connection. The warehouse tasks below need
+the `.env` values.
+
+dbt does not read `.env`. Run dbt through poe, which loads it:
+`uv run poe dbt <command>`.
+
+## Snowflake access
+
+Key-pair authentication, one least-privilege role per environment:
+
+1. Create an encrypted key pair and keep the private key outside the repo
+   (see Snowflake's "Key-pair authentication" guide).
+2. Assign the public key to your Snowflake user.
+3. Fill in `.env`: account, user, key path and passphrase, role, warehouse,
+   database and your own dev schema (`dbt_<initials>`).
+4. Check the connection: `uv run poe dbt debug`.
+
+## Repository setup (once, on GitHub)
+
+Under **Settings**:
+
+1. **Code security:** turn on Dependabot alerts and security updates,
+   secret scanning, and push protection.
+2. **Rules:** add a ruleset `protect-main` for `main` (needs a public repo
+   on a free plan): block deletion and force pushes; require a pull request
+   (squash merge only, conversations resolved); require the
+   `dbt parse, dbt-checkpoint, SQLFluff, docs` and
+   `Secret scan (TruffleHog)` checks, with the branch up to date.
+3. **General:** turn on "Automatically delete head branches".
+
+## Everyday commands
+
+| Command                | What it does                                             |
+| ---------------------- | -------------------------------------------------------- |
+| `uv run poe check`     | Everything CI runs: `deps`, then `lint`                  |
+| `uv run poe deps`      | Install dbt packages pinned in `package-lock.yml`        |
+| `uv run poe parse`     | `dbt parse`; no connection needed                        |
+| `uv run poe lint`      | Pre-commit hooks on all files                            |
+| `uv run poe build`     | `dbt build` on Snowflake (models, tests, seeds, snapshots) |
+| `uv run poe evaluate`  | dbt-project-evaluator best-practice checks on Snowflake  |
+| `uv run poe freshness` | Source freshness on Snowflake                            |
+| `uv run poe dbt ...`   | Any dbt command with `.env` loaded                       |
+
+## Layout
+
+Follows dbt Labs' [How we structure our dbt projects](https://docs.getdbt.com/best-practices/how-we-structure/1-guide-overview).
+
+```text
+models/
+  staging/<source>/   stg_<source>__<entity>.sql, views, one per source table
+  intermediate/       int_<entity>_<verb>.sql, ephemeral
+  marts/              fct_<entity>.sql and dim_<entity>.sql, tables
+seeds/                small static CSVs (for example reference dates)
+snapshots/            history of changing source rows
+macros/  tests/  analyses/
+sqlfluff_libs/        SQLFluff stubs for dbt package macros; add one per package used
+docs/decisions/       decision records (NNNN-title.md)
+```
+
+The `example` source and its two models show the conventions. Delete them
+once real models exist.
+
+## Standards
+
+| Practice          | Standard                                        | Enforced by                     |
+| ----------------- | ----------------------------------------------- | ------------------------------- |
+| Project layout    | dbt Labs structure guide                        | dbt-checkpoint name rules, dbt-project-evaluator |
+| Model docs, tests | Every model documented, primary key tested      | dbt-checkpoint (commit and CI)  |
+| Sources           | Described, with freshness rules                 | dbt-checkpoint (commit and CI)  |
+| SQL style         | SQLFluff, Snowflake dialect, jaffle-shop rules  | pre-commit and CI               |
+| No hard-coded tables | `ref()` and `source()` only                  | dbt-checkpoint                  |
+| Dependencies      | uv with a committed `uv.lock`; dbt packages in `package-lock.yml` | `uv sync --locked` in CI |
+| Docs and prose    | Markdown structure, no buzzwords or filler      | pymarkdown and Vale             |
+| Secrets           | `.env` only, key-pair auth, never in code       | detect-secrets (commit), TruffleHog (CI), GitHub push protection |
+| Workflow security | zizmor audit of GitHub Actions                  | pre-commit and CI               |
+| Dependency updates | Dependabot, weekly, 7-day cooldown             | GitHub                          |
+| Decisions         | Decision records in `docs/decisions/`           | Review                          |
+
+## Decision records
+
+Record each significant choice, and every departure from a standard, in
+`docs/decisions/NNNN-title.md`. See
+[0000](docs/decisions/0000-record-architecture-decisions.md) for the format.
+
+## Updating from the template
+
+```bash
+uvx copier update --defaults
+```
+
+dbt packages are not covered by Dependabot: bump `packages.yml` by hand,
+then run `uv run poe deps` to refresh `package-lock.yml`.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
