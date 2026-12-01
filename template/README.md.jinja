@@ -21,10 +21,7 @@ uv run poe check
 ```
 
 `poe check` needs no Snowflake connection. The warehouse tasks below need
-the `.env` values.
-
-dbt does not read `.env`. Run dbt through poe, which loads it:
-`uv run poe dbt <command>`.
+the `.env` values, which dbt reads itself when run from the project root.
 
 ## Snowflake access
 
@@ -35,7 +32,7 @@ Key-pair authentication, one least-privilege role per environment:
 2. Assign the public key to your Snowflake user.
 3. Fill in `.env`: account, user, key path and passphrase, role, warehouse,
    database and your own dev schema (`dbt_<initials>`).
-4. Check the connection: `uv run poe dbt debug`.
+4. Check the connection: `uv run dbt debug`.
 
 ## Repository setup (once, on GitHub)
 
@@ -61,7 +58,7 @@ Under **Settings**:
 | `uv run poe build`     | `dbt build` on Snowflake (models, tests, seeds, snapshots) |
 | `uv run poe evaluate`  | dbt-project-evaluator best-practice checks on Snowflake  |
 | `uv run poe freshness` | Source freshness on Snowflake                            |
-| `uv run poe dbt ...`   | Any dbt command with `.env` loaded                       |
+| `uv run dbt ...`       | Any other dbt command                                    |
 
 ## Layout
 

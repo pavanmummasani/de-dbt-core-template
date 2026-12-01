@@ -116,7 +116,7 @@ endings.
    cp .env.example .env
    # Fill in account, user, key path and passphrase, role, warehouse,
    # database and your dev schema. .env is git-ignored.
-   uv run poe dbt debug          # checks the connection
+   uv run dbt debug              # checks the connection
    ```
 
 4. Create a feature branch:
@@ -193,8 +193,10 @@ Answers are saved in the project's `.copier-answers.yml` and reused by
 
 `profiles.yml` reads every value with `env_var()`; the variables and what
 each holds are listed in [`template/.env.example`](template/.env.example).
-dbt does not read `.env` itself; poe loads it, so run dbt as
-`uv run poe dbt <command>`.
+dbt (1.12 and later) reads `.env` from the folder it runs in, or a parent;
+values already set in the shell win. Only dbt processes read `.env`: poe
+loads it for the `parse` task only, so third-party pre-commit hooks never
+see the credentials.
 
 ### GitHub Secrets
 
@@ -333,8 +335,8 @@ Copier applies a three-way merge and marks any conflicts inline for review.
 
 #### `Env var required but not provided` from dbt
 
-- `.env` is missing a value, or dbt ran without poe. Use
-  `uv run poe dbt <command>`.
+- `.env` is missing a value, or dbt ran from a folder outside the project
+  (for example with `--project-dir`), where it can't find `.env`.
 
 #### `ModuleNotFoundError` inside `.venv` on Windows
 
@@ -383,8 +385,8 @@ Copier applies a three-way merge and marks any conflicts inline for review.
 
 ```bash
 uv run poe                       # list tasks
-uv run poe dbt debug             # test the Snowflake connection
-uv run poe dbt ls -s staging     # list staging models
+uv run dbt debug                 # test the Snowflake connection
+uv run dbt ls -s staging         # list staging models
 uv run pre-commit run sqlfluff-lint --all-files
 uvx copier update --defaults --pretend
 ```

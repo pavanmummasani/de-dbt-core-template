@@ -19,19 +19,17 @@ dev = [
 ]
 
 
-[tool.poe]
-# dbt does not read .env; poe loads it, when present, for every task.
-envfile = { optional = ".env" }
-
 [tool.poe.tasks]
-dbt.help = "Any dbt command with .env loaded, e.g. `uv run poe dbt run -s stg_example__orders`"
-dbt.cmd = "dbt"
 deps.help = "Install dbt packages pinned in package-lock.yml"
 deps.cmd = "dbt deps"
 lint.help = "Pre-commit hooks on all files (dbt parse, dbt-checkpoint, SQLFluff, docs, secrets)"
 lint.cmd = "pre-commit run --all-files --show-diff-on-failure"
 check.help = "Everything CI runs (no warehouse needed)"
 check.sequence = ["deps", "lint"]
+
+# Snowflake tasks. dbt (1.12+) reads .env itself. poe loads .env only for
+# `parse` (below), never globally, so third-party hooks run by `lint` never
+# see the credentials.
 build.help = "dbt build on Snowflake, without the project evaluator"
 build.cmd = "dbt build --exclude package:dbt_project_evaluator"
 evaluate.help = "dbt-project-evaluator best-practice checks on Snowflake"
@@ -42,7 +40,10 @@ freshness.cmd = "dbt source freshness"
 [tool.poe.tasks.parse]
 help = "dbt parse writes target/manifest.json; needs no connection"
 cmd = "dbt parse"
-# Parse only renders the profile, so placeholders stand in for unset values.
+# Load .env first so its real values win; placeholders fill only unset
+# values (CI, or no .env), since parse renders the profile without connecting.
+# This reaches only the dbt process, not other hooks.
+envfile = { optional = ".env" }
 [tool.poe.tasks.parse.env]
 SNOWFLAKE_ACCOUNT.default = "placeholder"
 SNOWFLAKE_USER.default = "placeholder"
