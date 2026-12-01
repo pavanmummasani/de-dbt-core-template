@@ -11,5 +11,6 @@ package, so uv manages the environment only.
 Python 3.12 by default (3.13 offered). SQLFluff, poe and pre-commit are
 locked dev dependencies. dbt packages are pinned in `package-lock.yml`.
 
-**Consequence:** Dependabot updates `uv.lock`, hook revs and Actions. It
+**Consequence:** In generated projects, Dependabot updates `uv.lock`, hook
+revs and Actions (this repo bumps by hand, record 0010). It
 does not cover dbt packages, which are bumped by hand.

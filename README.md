@@ -26,8 +26,10 @@ and repo practices match
   environment, key-pair authentication only; detect-secrets, TruffleHog
   and GitHub push protection catch leaks
 - **One command, same as CI**: `uv run poe check`
-- **Supply-chain hygiene**: Dependabot for Actions, pre-commit hooks and uv;
-  zizmor audits workflows; jobs run with least-privilege permissions
+- **Supply-chain hygiene**: generated projects get Dependabot for Actions,
+  pre-commit hooks and uv; zizmor audits workflows; jobs run with
+  least-privilege permissions; the secret scan fails if the TruffleHog
+  action and scanner versions drift apart
 - **Template updates**: generated projects pull new releases with
   `copier update`
 - **Decision records**: every departure from the standard is documented in
@@ -41,7 +43,6 @@ de-dbt-core-template/
 │   ├── workflows/
 │   │   ├── secrets.yml               # TruffleHog secret scan of every push and pull request
 │   │   └── template-ci.yml           # Self-test: generate sample per Python version, run all checks
-│   ├── dependabot.yml                # Action and hook updates for this repo and the template
 │   └── zizmor.yml                    # Workflow security audit settings
 ├── docs/
 │   └── decisions/                    # Decision records for the template design
@@ -240,7 +241,7 @@ graph LR
 | Pull request or push to `main`          | `secrets.yml` (project and template) | TruffleHog scan of every commit; push scans are never cancelled |
 | Manual dispatch                         | any workflow                     | On-demand run ("Run workflow")                               |
 | Pull request or push to `main` (template) | `template-ci.yml`              | Lints this repo's docs and workflows; generates a sample per Python version and runs all checks |
-| Weekly                                  | Dependabot                       | Grouped update PRs for Actions, hooks and uv (7-day cooldown) |
+| Weekly (project)                        | Dependabot                       | Grouped update PRs for Actions, hooks and uv (7-day cooldown) |
 
 ## Detailed Workflow Stages
 
@@ -270,9 +271,10 @@ Run against your Snowflake dev schema before opening a pull request:
 
 ### 4. Dependency Updates
 
-Dependabot opens one grouped PR per ecosystem each week, after a 7-day
-cooldown. dbt packages are not covered: bump `packages.yml` by hand and run
-`uv run poe deps`.
+In a generated project, Dependabot opens one grouped PR per ecosystem each
+week, after a 7-day cooldown. dbt packages are not covered: bump
+`packages.yml` by hand and run `uv run poe deps`. This template repo has no
+Dependabot version updates ([0010](docs/decisions/0010-no-dependabot-in-template-repo.md)).
 
 ### 5. Template Updates
 
@@ -299,7 +301,7 @@ Copier applies a three-way merge and marks any conflicts inline for review.
 | Docs and prose     | Markdown structure, no buzzwords or filler        | pymarkdown and Vale in pre-commit and CI               |
 | Secrets            | `.env` only, key-pair auth, never in code         | detect-secrets (commit), TruffleHog (CI), GitHub push protection |
 | Workflow security  | Least-privilege permissions, zizmor audit         | pre-commit and CI                                      |
-| Dependency updates | Dependabot, weekly, 7-day cooldown                | GitHub                                                 |
+| Dependency updates | Projects: Dependabot, weekly, 7-day cooldown; this repo: by hand at release | GitHub; [0010](docs/decisions/0010-no-dependabot-in-template-repo.md) |
 | Template integrity | Generate per Python version, run all checks       | [`template-ci.yml`](.github/workflows/template-ci.yml) |
 | Decisions          | Nygard decision records                           | [`docs/decisions/`](docs/decisions)                    |
 
@@ -316,6 +318,7 @@ Copier applies a three-way merge and marks any conflicts inline for review.
 | 0007 | [poe as the task runner](docs/decisions/0007-poe-task-runner.md)                                  |
 | 0008 | [Inherit standards from de-python-template](docs/decisions/0008-inherit-de-python-template-standards.md) (prose lint, LF, secret scanning) |
 | 0009 | [Snowflake key-pair authentication](docs/decisions/0009-snowflake-key-pair-auth.md)               |
+| 0010 | [No Dependabot version updates in the template repo](docs/decisions/0010-no-dependabot-in-template-repo.md) |
 
 ## Troubleshooting
 
@@ -366,14 +369,9 @@ Copier applies a three-way merge and marks any conflicts inline for review.
 
 - A found key is live, or its live check errored: revoke the key at the
   provider, then remove it from history.
-- When Dependabot bumps the TruffleHog action, set the `version:` line in
-  both `secrets.yml` files to the same number in that pull request.
-
-#### Template workflows still use old action versions
-
-- Dependabot reads only this repo's root `.github/workflows`. In each
-  Dependabot Actions pull request, copy the same version bumps into
-  `template/.github/workflows/` (and both `secrets.yml` `version:` lines).
+- "TruffleHog action is vX but version: is Y": the action tag was bumped
+  without the scanner version (in a generated project, usually by
+  Dependabot). Set the `version:` line in `secrets.yml` to the same number.
 
 #### "mixed line ending" fails on Windows
 
@@ -436,6 +434,9 @@ repository root.
 - Merges to `main` require a green `Template self-test` for every Python
   version.
 - Every change adds a line under `[Unreleased]` in `CHANGELOG.md`.
+- This repo has no Dependabot version updates (decision record 0010).
+  Refresh action and hook pins by hand when a release needs it, in both
+  `.github/` and `template/`.
 
 ## License
 
